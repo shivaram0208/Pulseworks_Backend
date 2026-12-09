@@ -1,0 +1,14 @@
+require('dotenv').config();
+const express = require('express'); const cors = require('cors'); const cookieParser = require('cookie-parser');
+const connectDB = require('./config/db'); const { notFound, errorHandler } = require('./middleware/errors');
+const app = express();
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173', credentials: true }));
+app.use(express.json({ limit: '1mb' })); app.use(cookieParser());
+app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
+app.get('/api/health', (_req,res)=>res.json({ status: 'ok', app: 'PulseWorks AI' }));
+app.use('/api/v1/auth', require('./routes/authRoutes'));
+app.use('/api/v1/tasks', require('./routes/taskRoutes'));
+app.use('/api/v1/admin', require('./routes/adminRoutes'));
+app.use(notFound); app.use(errorHandler);
+const port = process.env.PORT || 5000;
+connectDB().then(()=>app.listen(port, ()=>console.log(`PulseWorks API listening on ${port}`))).catch(err=>{ console.error('Database connection failed:', err.message); process.exit(1); });
